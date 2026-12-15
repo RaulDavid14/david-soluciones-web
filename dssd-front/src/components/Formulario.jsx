@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { Button } from "./ui";
 
 export default function Formulario() {
   const [nombreCompleto, setNombreCompleto] = useState("");
@@ -14,20 +15,23 @@ export default function Formulario() {
   const [error, setError] = useState("");
 
   const opcionesPresupuesto = [
-    { label: "Menos de $1,000 MXN", value: "Menos de $1,000 MXN" },
-    { label: "$1,000 - $3,000 MXN", value: "$1,000 - $3,000 MXN" },
-    { label: "$3,000 - $10,000 MXN", value: "$3,000 - $10,000 MXN" },
-    { label: "$10,000 - $20,000 MXN", value: "$10,000 - $20,000 MXN"},
-    { label: "Más de $20,000 MXN", value: "Más de $20,000 MXN" },
-  ];
+    "Menos de $10,000 MXN",
+    "$10,000 - $25,000 MXN",
+    "$25,000 - $50,000 MXN",
+    "$50,000 - $100,000 MXN",
+    "$100,000 - $250,000 MXN",
+    "$250,000 - $500,000 MXN",
+    "Más de $500,000 MXN",
+    "Aún no lo sé / Necesito asesoría",
+  ].map((texto) => ({ label: texto, value: texto }));
 
   const inputStyle =
-    "peer w-full bg-neutral-800 border border-neutral-500 rounded-lg px-4 pt-6 pb-2 text-white placeholder-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition";
+    "peer w-full bg-surface-2 border border-line-strong rounded-control px-4 pt-6 pb-2 text-fg placeholder-transparent focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition";
 
   const labelStyle =
-    "absolute left-4 top-2 text-sm text-gray-400 transition-all duration-200 " +
-    "peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500 " +
-    "peer-focus:top-2 peer-focus:text-sm peer-focus:text-indigo-400 " +
+    "absolute left-4 top-2 text-sm text-fg-subtle transition-all duration-200 " +
+    "peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-placeholder-shown:text-fg-faint " +
+    "peer-focus:top-2 peer-focus:text-sm peer-focus:text-accent-hover " +
     "pointer-events-none";
 
   const handleSubmit = async (e) => {
@@ -75,7 +79,7 @@ export default function Formulario() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-neutral-200">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-fg-muted">
       <div className="relative">
         <input
           type="text"
@@ -96,30 +100,36 @@ export default function Formulario() {
           placeholder=" "
           className={inputStyle}
         />
-        <label className={labelStyle}>Organización</label>
+        <label className={labelStyle}>Nombre de la organización o empresa</label>
+        <p className="mt-1.5 px-1 text-xs text-fg-faint">
+          Empresa, negocio o institución para la que es el proyecto. Si es un proyecto
+          personal, puedes dejarlo vacío.
+        </p>
       </div>
 
-      <div className="relative">
-        <input
-          type="tel"
-          value={telefono}
-          onChange={(e) => setTelefono(e.target.value)}
-          placeholder=" "
-          className={inputStyle}
-        />
-        <label className={labelStyle}>Teléfono</label>
-      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="relative">
+          <input
+            type="tel"
+            value={telefono}
+            onChange={(e) => setTelefono(e.target.value)}
+            placeholder=" "
+            className={inputStyle}
+          />
+          <label className={labelStyle}>Teléfono</label>
+        </div>
 
-      <div className="relative">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          placeholder=" "
-          className={inputStyle}
-        />
-        <label className={labelStyle}>Email</label>
+        <div className="relative">
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            placeholder=" "
+            className={inputStyle}
+          />
+          <label className={labelStyle}>Email</label>
+        </div>
       </div>
 
       <div className="relative">
@@ -141,7 +151,7 @@ export default function Formulario() {
           required
           className={`${inputStyle} appearance-none`}
         >
-          <option value="" className="bg-neutral-900">
+          <option value="" className="bg-surface">
             Selecciona un presupuesto
           </option>
 
@@ -149,7 +159,7 @@ export default function Formulario() {
             <option
               key={opcion.value}
               value={opcion.value}
-              className="bg-neutral-900"
+              className="bg-surface"
             >
               {opcion.label}
             </option>
@@ -162,7 +172,7 @@ export default function Formulario() {
           type="checkbox"
           checked={aceptaAviso}
           onChange={(e) => setAceptaAviso(e.target.checked)}
-          className="mt-1 accent-indigo-500"
+          className="mt-1 accent-accent"
           required
         />
         <label>
@@ -171,28 +181,24 @@ export default function Formulario() {
             href="/Aviso-privacidad-2026.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-indigo-400 underline hover:text-indigo-300"
+            className="text-accent-hover underline hover:text-fg"
           >
             Aviso de Privacidad
           </a>
         </label>
       </div>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-medium py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
-      >
+      <Button type="submit" size="lg" fullWidth disabled={loading} animated={false} className="mt-2">
         {loading ? "Enviando..." : "Enviar solicitud"}
-      </button>
+      </Button>
 
       {success && (
-        <p className="text-green-400 text-sm mt-2">
+        <p className="text-success text-sm mt-2">
           Mensaje enviado correctamente
         </p>
       )}
 
-      {error && <p className="text-red-400 text-sm mt-2">{error}</p>}
+      {error && <p className="text-danger text-sm mt-2">{error}</p>}
     </form>
   );
 }

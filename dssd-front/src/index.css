@@ -1,5 +1,92 @@
 @import "tailwindcss";
 
-body {
-    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif
+/*
+ * Tokens de diseño
+ * Tailwind 4 genera utilidades a partir de estas variables:
+ *   --color-bg        -> bg-bg, text-bg, border-bg...
+ *   --color-surface   -> bg-surface...
+ *   --font-sans       -> fuente por defecto (font-sans)
+ * Los valores replican la paleta actual del sitio.
+ */
+@theme {
+  /* Tipografía */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Fondos (de más oscuro a más claro) */
+  --color-bg: var(--color-neutral-950);          /* fondo base de la página */
+  --color-surface: var(--color-neutral-900);     /* tarjetas, header, modal */
+  --color-surface-2: var(--color-neutral-800);   /* inputs, hover de superficies */
+
+  /* Bordes */
+  --color-line: var(--color-neutral-800);        /* borde sutil */
+  --color-line-strong: var(--color-neutral-600); /* borde en hover / botones secundarios */
+
+  /* Texto */
+  --color-fg: var(--color-white);                /* títulos */
+  --color-fg-muted: var(--color-neutral-300);    /* texto de cuerpo */
+  --color-fg-subtle: var(--color-neutral-400);   /* texto secundario */
+  --color-fg-faint: var(--color-neutral-500);    /* notas, copyright */
+
+  /* Acento (degradado indigo -> cyan) */
+  --color-accent: var(--color-indigo-500);       /* números de pasos, links, focus */
+  --color-accent-hover: var(--color-indigo-400);
+  --color-accent-from: var(--color-indigo-600);
+  --color-accent-to: var(--color-cyan-600);
+  --color-accent-from-hover: var(--color-indigo-500);
+  --color-accent-to-hover: var(--color-cyan-500);
+
+  /* Estados */
+  --color-success: var(--color-green-400);
+  --color-danger: var(--color-red-400);
+
+  /* Forma */
+  --radius-card: 1rem;   /* rounded-card */
+  --radius-control: 0.5rem; /* rounded-control */
+}
+
+/* Utilidades compuestas reutilizables */
+@utility bg-accent-gradient {
+  background-image: linear-gradient(
+    to right,
+    var(--color-accent-from),
+    var(--color-accent-to)
+  );
+}
+
+@utility bg-accent-gradient-hover {
+  background-image: linear-gradient(
+    to right,
+    var(--color-accent-from-hover),
+    var(--color-accent-to-hover)
+  );
+}
+
+@utility text-accent-gradient {
+  background-image: linear-gradient(
+    to right,
+    var(--color-accent-from-hover),
+    var(--color-accent-to-hover)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+  }
+
+  /* Compensa el header fijo al navegar con anclas (#services, etc.) */
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* Flechas y paginación del carrusel (Swiper) con el color de acento */
+:root {
+  --swiper-theme-color: var(--color-accent-hover);
 }

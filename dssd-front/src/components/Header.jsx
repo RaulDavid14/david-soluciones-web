@@ -1,61 +1,95 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Button, Icon } from "./ui";
+
+const links = [
+  { href: "#services", label: "Servicios" },
+  { href: "#process", label: "Proceso" },
+  { href: "#benefits", label: "Beneficios" },
+];
 
 export default function Header({ onOpenModal }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // El header es transparente arriba y se vuelve sólido al hacer scroll
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const solid = scrolled || open;
 
   return (
-    <header className="fixed top-0 w-full z-50 bg-neutral-900/80 backdrop-blur border-b border-neutral-800">
-      <nav className="max-w-7xl mx-auto flex justify-between items-center px-6 py-4">
-
-        <a
-          href="#home"
-          className="text-white text-lg font-semibold hover:text-neutral-300 transition cursor-pointer"
-        >
+    <header
+      className={`fixed top-0 w-full z-50 transition-colors duration-300 border-b ${
+        solid ? "bg-surface/85 backdrop-blur-lg border-line" : "bg-transparent border-transparent"
+      }`}
+    >
+      <nav className="max-w-7xl mx-auto flex justify-between items-center px-6 h-18">
+        <a href="#home" className="flex items-center gap-3 text-fg font-semibold text-lg">
+          <img src="/img/logo.png" alt="" className="w-8 h-8 object-contain" />
           David Soluciones TI
         </a>
 
-        <div className="hidden md:flex space-x-8 text-neutral-300">
-          <a href="#services" className="hover:text-white transition">Servicios</a>
-          <a href="#process" className="hover:text-white transition">Proceso</a>
-          <a href="#benefits" className="hover:text-white transition">Beneficios</a>
+        <div className="hidden md:flex items-center gap-8 text-sm text-fg-muted">
+          {links.map((l) => (
+            <a key={l.href} href={l.href} className="relative hover:text-fg transition group">
+              {l.label}
+              <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent-gradient transition-all duration-300 group-hover:w-full" />
+            </a>
+          ))}
         </div>
 
-        <button
-          onClick={onOpenModal}
-          className="hidden md:inline-block border border-neutral-500 px-5 py-2 rounded-lg text-white hover:bg-neutral-800 transition"
-        >
+        <Button size="sm" onClick={onOpenModal} className="hidden md:inline-flex">
           Cotizar proyecto
-        </button>
+        </Button>
 
         <button
           onClick={() => setOpen(!open)}
-          className="md:hidden text-white"
+          className="md:hidden text-fg p-2 -mr-2"
+          aria-label={open ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={open}
         >
-          ☰
+          <Icon name={open ? "close" : "menu"} />
         </button>
       </nav>
 
-      {open && (
-        <div className="md:hidden bg-neutral-900 border-t border-neutral-800">
-          <div className="flex flex-col items-center gap-6 py-8 text-neutral-300">
-
-            <a onClick={() => setOpen(false)} href="#services">Servicios</a>
-            <a onClick={() => setOpen(false)} href="#process">Proceso</a>
-            <a onClick={() => setOpen(false)} href="#benefits">Beneficios</a>
-
-            <button
-              onClick={() => {
-                setOpen(false);
-                onOpenModal();
-              }}
-              className="border border-neutral-500 px-6 py-3 rounded-lg text-white"
-            >
-              Cotizar proyecto
-            </button>
-
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="md:hidden overflow-hidden border-t border-line"
+          >
+            <div className="flex flex-col gap-2 px-6 py-6 text-fg-muted">
+              {links.map((l) => (
+                <a
+                  key={l.href}
+                  onClick={() => setOpen(false)}
+                  href={l.href}
+                  className="py-3 border-b border-line hover:text-fg"
+                >
+                  {l.label}
+                </a>
+              ))}
+              <Button
+                fullWidth
+                className="mt-4"
+                onClick={() => {
+                  setOpen(false);
+                  onOpenModal();
+                }}
+              >
+                Cotizar proyecto
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

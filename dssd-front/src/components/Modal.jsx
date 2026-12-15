@@ -1,26 +1,28 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Icon, IconBadge } from "./ui";
 
 export default function Modal({ isOpen, onClose, children }) {
-
+  // Bloquea el scroll de la página y permite cerrar con la tecla Escape
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+    if (!isOpen) return;
+
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
 
     return () => {
       document.body.style.overflow = "auto";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-[9999] flex items-center justify-center 
-                     bg-black/70 backdrop-blur-md p-4"
+          // En móvil la modal sale desde abajo; en escritorio aparece centrada
+          className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -28,43 +30,52 @@ export default function Modal({ isOpen, onClose, children }) {
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.96 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+            initial={{ opacity: 0, y: 60 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 60 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
-            className="
-              w-full max-w-xl 
-              max-h-[90vh] 
-              flex flex-col 
-              overflow-hidden 
-              rounded-2xl 
-              border border-white/10
-              bg-neutral-900/80
-              backdrop-blur-xl
-              shadow-[0_0_60px_rgba(0,0,0,0.6)]
-            "
+            className="relative w-full sm:max-w-2xl max-h-[92vh] flex flex-col overflow-hidden
+              rounded-t-3xl sm:rounded-3xl border border-line bg-surface
+              shadow-[0_0_80px_rgba(79,70,229,0.25)]"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Línea superior con el degradado de acento */}
+            <div className="absolute top-0 inset-x-0 h-1 bg-accent-gradient" />
+            {/* Resplandor decorativo */}
+            <div className="pointer-events-none absolute -top-32 -right-32 w-80 h-80 rounded-full bg-accent-from/20 blur-3xl" />
 
-            <div className="relative flex items-center justify-center p-4 border-b border-white/10">
+            {/* Encabezado */}
+            <div className="relative flex items-start gap-4 px-6 pt-8 pb-6 sm:px-8 border-b border-line">
+              <IconBadge name="mail" className="hidden sm:inline-flex flex-none" />
 
-              <h2 className="text-2xl font-semibold text-white text-center">
-                Cuéntame sobre tu proyecto
-              </h2>
+              <div className="flex-1">
+                <span className="text-xs font-semibold uppercase tracking-widest text-accent-hover">
+                  Cotización sin compromiso
+                </span>
+                <h2 id="modal-title" className="mt-1 text-2xl sm:text-3xl font-semibold text-fg">
+                  Cuéntame sobre tu proyecto
+                </h2>
+                <p className="mt-2 text-sm text-fg-subtle">
+                  Completa el formulario y te contactaremos para revisar tu caso.
+                </p>
+              </div>
 
               <button
                 onClick={onClose}
-                className="absolute right-4 text-gray-400 hover:text-white text-xl transition"
+                aria-label="Cerrar"
+                className="flex-none -mr-2 -mt-1 p-2 rounded-full text-fg-subtle hover:text-fg hover:bg-surface-2 transition"
               >
-                ✕
+                <Icon name="close" className="w-5 h-5" />
               </button>
-
             </div>
 
-            <div className="p-6 overflow-y-auto text-white">
+            {/* Contenido */}
+            <div className="relative px-6 py-6 sm:px-8 overflow-y-auto text-fg">
               {children}
             </div>
-
           </motion.div>
         </motion.div>
       )}

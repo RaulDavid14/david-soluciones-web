@@ -26,7 +26,7 @@ export default function LandingLayout({ children }) {
   });
 
   return (
-    <div className="bg-gray-950 text-white min-h-screen">
+    <div className="bg-bg text-fg min-h-screen">
       
       <Header onOpenModal={handleOpenModal} />
 
